@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Pagamento Pix</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f2f7f6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+      color: #263238;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 430px;
+      background: #ffffff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.09);
+      text-align: center;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #087f73, #35cbb5);
+      color: #ffffff;
+      padding: 28px 18px;
+    }
+
+    .logo { font-size: 40px; line-height: 1; }
+
+    .header h1 {
+      margin: 10px 0 4px;
+      font-size: 24px;
+    }
+
+    .subtitulo {
+      font-size: 14px;
+      opacity: 0.92;
+    }
+
+    .conteudo { padding: 24px 20px 28px; }
+
+    .conteudo h2 {
+      font-size: 20px;
+      margin: 0 0 8px;
+    }
+
+    .descricao {
+      color: #65716f;
+      font-size: 14px;
+      line-height: 1.45;
+      margin: 0 0 18px;
+    }
+
+    .info-box {
+      background: #f5f8f7;
+      border: 1px solid #dce5e2;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .info-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #6b7c79;
+      font-weight: bold;
+    }
+
+    .info-valor {
+      font-size: 14px;
+      color: #263238;
+      font-weight: 600;
+      margin-top: 2px;
+      margin-bottom: 10px;
+    }
+
+    .chave {
+      width: 100%;
+      padding: 15px 12px;
+      background: #ffffff;
+      border: 1px solid #cfdcd8;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: bold;
+      color: #1c2726;
+      margin-top: 8px;
+    }
+
+    .botao {
+      width: 100%;
+      border: none;
+      background: #079987;
+      color: #ffffff;
+      padding: 18px 12px;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .botao:active {
+      background: #06796d;
+      transform: scale(0.99);
+    }
+
+    .botao-whatsapp {
+      width: 100%;
+      border: none;
+      background: #25d366;
+      color: #ffffff;
+      padding: 17px 12px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: block;
+      margin-top: 12px;
+      box-shadow: 0 4px 10px rgba(37, 211, 102, 0.22);
+      transition: background 0.2s;
+    }
+
+    .botao-whatsapp:active { background: #1ebe5d; }
+
+    .qr-box {
+      margin-top: 14px;
+      background: #f5f8f7;
+      border: 1px solid #dce5e2;
+      border-radius: 14px;
+      overflow: hidden;
+      text-align: left;
+    }
+
+    .qr-toggle {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #1f2d2b;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .qr-seta {
+      font-size: 13px;
+      transition: transform 0.2s ease;
+      display: inline-block;
+    }
+
+    .qr-box.aberto .qr-seta {
+      transform: rotate(90deg);
+    }
+
+    .qr-painel {
+      display: none;
+      padding: 4px 16px 18px;
+      text-align: center;
+    }
+
+    .qr-box.aberto .qr-painel {
+      display: block;
+    }
+
+    .qr-canvas-wrap {
+      background: #ffffff;
+      border: 1px solid #e1eae7;
+      border-radius: 12px;
+      padding: 14px;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 220px;
+      min-width: 220px;
+    }
+
+    .qr-dica {
+      font-size: 12px;
+      color: #65716f;
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+
+    #mensagem {
+      min-height: 22px;
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #078b78;
+    }
+
+    .rodape {
+      color: #777;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 16px;
+    }
+
+    .oculto { display: none; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+</head>
+<body>
+
+<div class="container">
+  <div id="telaPix">
+    <div class="header">
+      <div class="logo">💚</div>
+      <h1>Pagamento Pix</h1>
+      <div id="elSubtitulo" class="subtitulo"></div>
+    </div>
+
+    <div class="conteudo">
+      <h2 id="elNome"></h2>
+      <p class="descricao">
+        Copie a chave abaixo, faça o Pix no aplicativo do seu banco e envie o comprovante.
+      </p>
+
+      <div class="info-box">
+        <div id="blocoTitular">
+          <div class="info-label">Favorecido / Banco</div>
+          <div id="elTitular" class="info-valor"></div>
+        </div>
+
+        <div id="elTipoChave" class="info-label">Chave Pix</div>
+        <input
+          class="chave"
+          id="chavePix"
+          type="text"
+          readonly
+          aria-label="Chave Pix"
+        >
+      </div>
+
+      <button class="botao" id="btnCopiar" type="button" onclick="copiarPix()">
+        📋 Copiar chave Pix
+      </button>
+
+      <div id="mensagem" aria-live="polite"></div>
+
+      <a id="btnWhats"
+         href="#"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="botao-whatsapp oculto">
+        💬 Enviar Comprovante no WhatsApp
+      </a>
+
+      <div class="qr-box" id="qrBox">
+        <button class="qr-toggle" id="btnQrToggle" type="button" onclick="alternarQr()" aria-expanded="false">
+          <span class="qr-seta">›</span>
+          <span>Pagar por QR Code (de outro aparelho)</span>
+        </button>
+        <div class="qr-painel" id="qrPainel">
+          <div class="qr-canvas-wrap">
+            <div id="qrImagem"></div>
+          </div>
+          <div class="qr-dica">
+            Aponte a câmera ou o leitor de Pix de outro aparelho para pagar.
+          </div>
+        </div>
+      </div>
+
+      <div class="rodape">
+        Confira o nome do favorecido antes de confirmar o pagamento.
+        <br>Obrigado pela preferência!
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =========================================================
+// =========================================================
+// EDITE AQUI OS DADOS DA PLACA
+// Se quiser não exibir WhatsApp, deixe whatsapp: ""
+// Se quiser não exibir Subtítulo ou Favorecido, deixe ""
+// tipoChave: "CNPJ", "CPF", "Celular", "E-mail" ou "Aleatória"
+// Se quiser valor fixo no QR Code, ex: "15.00" (vazio = cliente digita)
+// =========================================================
+
+
+const CONFIG = {
+  nome: "Comercial",
+  subtitulo: "Pagamento Rápido",
+  titular: "Orlando Junior",
+  cidade: "Carlopolis",
+  tipoChave: "CNPJ",
+  chavePix: "90.192.128/0001-97",
+  valor: "",
+  whatsapp: "5543991752417",
+  mensagemWhats: "Olá! Segue o comprovante do meu pagamento Pix:"
+};
+// =========================================================
+
+let qrGerado = false;
+
+function tlv(tag, valor) {
+  const str = String(valor);
+  return tag + String(str.length).padStart(2, "0") + str;
+}
+
+function crc16Ccitt(payload) {
+  let crc = 0xFFFF;
+  const polinomio = 0x1021;
+  for (let i = 0; i < payload.length; i++) {
+    crc ^= (payload.charCodeAt(i) << 8);
+    for (let bit = 0; bit < 8; bit++) {
+      if ((crc & 0x8000) !== 0) {
+        crc = ((crc << 1) ^ polinomio) & 0xFFFF;
+      } else {
+        crc = (crc << 1) & 0xFFFF;
+      }
+    }
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+
+function limparTextoEmv(texto, limite) {
+  return String(texto || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^A-Za-z0-9 .\-]/g, "")
+    .trim()
+    .slice(0, limite);
+}
+
+function normalizarChavePix(chave) {
+  const limpo = String(chave || "").trim();
+  const apenasDigitos = limpo.replace(/\D/g, "");
+  if (/^[\d.\-/]+$/.test(limpo)) {
+    if (apenasDigitos.length === 11 || apenasDigitos.length === 14) {
+      return apenasDigitos;
+    }
+    if (apenasDigitos.length === 10 || apenasDigitos.length === 11) {
+      return "+55" + apenasDigitos;
+    }
+  }
+  return limpo;
+}
+
+function gerarPayloadPix() {
+  const chave = normalizarChavePix(CONFIG.chavePix);
+  if (!chave) return "";
+
+  const recebedor = limparTextoEmv(CONFIG.titular || CONFIG.nome || "RECEBEDOR", 25) || "RECEBEDOR";
+  const cidade = limparTextoEmv(CONFIG.cidade || "CARLOPOLIS", 15).toUpperCase() || "CARLOPOLIS";
+  const gui = tlv("00", "br.gov.bcb.pix");
+  const campoChave = tlv("01", chave);
+  const merchantAccountInfo = tlv("26", gui + campoChave);
+
+  const valorNum = parseFloat(String(CONFIG.valor || "").replace(",", "."));
+  const campoValor = (!isNaN(valorNum) && valorNum > 0) ? tlv("54", valorNum.toFixed(2)) : "";
+
+  const payloadSemCrc =
+    tlv("00", "01") +
+    merchantAccountInfo +
+    tlv("52", "0000") +
+    tlv("53", "986") +
+    campoValor +
+    tlv("58", "BR") +
+    tlv("59", recebedor) +
+    tlv("60", cidade) +
+    tlv("62", tlv("05", "***")) +
+    "6304";
+
+  return payloadSemCrc + crc16Ccitt(payloadSemCrc);
+}
+
+function alternarQr() {
+  const box = document.getElementById("qrBox");
+  const botao = document.getElementById("btnQrToggle");
+  const vaiAbrir = !box.classList.contains("aberto");
+
+  box.classList.toggle("aberto", vaiAbrir);
+  botao.setAttribute("aria-expanded", vaiAbrir ? "true" : "false");
+
+  if (vaiAbrir && !qrGerado) {
+    const payload = gerarPayloadPix();
+    const alvo = document.getElementById("qrImagem");
+    alvo.innerHTML = "";
+
+    if (!payload) {
+      alvo.innerHTML = "<span style='font-size:13px;color:#65716f;'>Configure uma chave Pix para gerar o QR Code.</span>";
+      return;
+    }
+
+    if (typeof QRCode !== "undefined") {
+      new QRCode(alvo, {
+        text: payload,
+        width: 196,
+        height: 196,
+        colorDark: "#1c2726",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+      qrGerado = true;
+    } else {
+      const img = document.createElement("img");
+      img.alt = "QR Code Pix";
+      img.width = 196;
+      img.height = 196;
+      img.src = "https://api.qrserver.com/v1/create-qr-code/?size=196x196&data=" + encodeURIComponent(payload);
+      alvo.appendChild(img);
+      qrGerado = true;
+    }
+  }
+}
+
+(function aplicarConfig() {
+  document.title = CONFIG.nome ? ("Pagamento Pix - " + CONFIG.nome) : "Pagamento Pix";
+  document.getElementById("elNome").textContent = CONFIG.nome || "Pagamento Pix";
+
+  const elSub = document.getElementById("elSubtitulo");
+  if (CONFIG.subtitulo) {
+    elSub.textContent = CONFIG.subtitulo;
+  } else {
+    elSub.classList.add("oculto");
+  }
+
+  const blocoTitular = document.getElementById("blocoTitular");
+  if (CONFIG.titular) {
+    document.getElementById("elTitular").textContent = CONFIG.titular;
+  } else {
+    blocoTitular.classList.add("oculto");
+  }
+
+  document.getElementById("elTipoChave").textContent = CONFIG.tipoChave
+    ? ("Chave Pix (" + CONFIG.tipoChave + ")")
+    : "Chave Pix";
+
+  document.getElementById("chavePix").value = CONFIG.chavePix || "";
+
+  const numeroLimpo = String(CONFIG.whatsapp || "").replace(/\D/g, "");
+  const btnWhats = document.getElementById("btnWhats");
+  if (numeroLimpo) {
+    const textoCodificado = encodeURIComponent(CONFIG.mensagemWhats || "Olá! Segue o comprovante do meu pagamento Pix:");
+    btnWhats.href = "https://wa.me/" + numeroLimpo + "?text=" + textoCodificado;
+    btnWhats.classList.remove("oculto");
+  } else {
+    btnWhats.classList.add("oculto");
+  }
+})();
+
+async function copiarPix() {
+  const campo = document.getElementById("chavePix");
+  const mensagem = document.getElementById("mensagem");
+  const botao = document.getElementById("btnCopiar");
+  const texto = campo.value;
+  let copiou = false;
+
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(texto);
+      copiou = true;
+    } catch (e) {
+      copiou = false;
+    }
+  }
+
+  if (!copiou) {
+    try {
+      campo.removeAttribute("readonly");
+      campo.focus();
+      campo.select();
+      campo.setSelectionRange(0, texto.length);
+      copiou = document.execCommand("copy");
+      campo.setAttribute("readonly", true);
+      campo.blur();
+      if (window.getSelection) {
+        window.getSelection().removeAllRanges();
+      }
+    } catch (e) {
+      copiou = false;
+    }
+  }
+
+  if (copiou) {
+    mensagem.innerText = "✓ Chave copiada! Agora cole no app do seu banco.";
+    botao.innerText = "✅ Chave Copiada!";
+    botao.style.background = "#056b5e";
+    setTimeout(function() {
+      botao.innerText = "📋 Copiar chave Pix";
+      botao.style.background = "#079987";
+    }, 3000);
+  } else {
+    campo.focus();
+    campo.select();
+    mensagem.innerText = "Segure na chave acima e toque em 'Copiar'.";
+  }
+}
+</script>
+
+</body>
+</html>
